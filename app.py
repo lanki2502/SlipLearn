@@ -133,7 +133,7 @@ if page=="Overview Dashboard":
     [data-testid="stSidebar"] [data-testid="stAlert"]{padding:5px 8px!important;margin:2px 0!important}
     [data-testid="stVerticalBlockBorderWrapper"]{background:#192A3B!important;border:1px solid #30465B!important;border-radius:10px!important;padding:0!important;min-width:0!important}
     [data-testid="stVerticalBlockBorderWrapper"]>div{padding:6px 8px!important}
-    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"]{gap:2px!important}
+    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"]{gap:2px!important}\n    [data-testid="stVerticalBlock"]{gap:.45rem!important}\n    [data-testid="stHorizontalBlock"]{gap:.65rem!important;align-items:flex-start!important}\n    [data-testid="stVerticalBlockBorderWrapper"]{align-self:flex-start!important}\n    .block-container{padding-bottom:4px!important}\n    [data-testid="stCaptionContainer"]{margin-top:0!important;margin-bottom:0!important}
     h1{font-size:1.35rem!important;line-height:1.05!important;margin:0!important;padding:0!important}
     h2{font-size:1rem!important;line-height:1.1!important;margin:0!important;padding:0!important}
     h3{font-size:.88rem!important;line-height:1.1!important;margin:0 0 3px!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
@@ -178,14 +178,14 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
     st.markdown("<div style='height:1px;background:#26394D;margin:3px 0 6px'></div>",unsafe_allow_html=True)
 
     # Row 1: fixed-height cards, balanced columns.
-    log_col,vision_col,grip_col=st.columns([1.05,1.65,1.05],gap="small")
+    log_col,vision_col,grip_col=st.columns([1.0,1.35,1.0],gap="small")
     with log_col:
         with st.container(border=True):
             title("📋","Real-Time System Log")
             if st.session_state.activity:
-                st.dataframe(pd.DataFrame(st.session_state.activity[:5]),hide_index=True,use_container_width=True,height=142)
+                st.dataframe(pd.DataFrame(st.session_state.activity[:5]),hide_index=True,use_container_width=True,height=132)
             else:
-                st.markdown("<div style='height:148px;line-height:2.0;color:#D9E3ED;font-size:13px'>🟢 &nbsp;Software initialised<br>🟡 &nbsp;Arduino awaiting connection<br>🟡 &nbsp;Sensor calibration pending<br>⚪ &nbsp;No grip trials recorded</div>",unsafe_allow_html=True)
+                st.markdown("<div style='height:132px;line-height:1.85;color:#D9E3ED;font-size:13px'>🟢 &nbsp;Software initialised<br>🟡 &nbsp;Arduino awaiting connection<br>🟡 &nbsp;Sensor calibration pending<br>⚪ &nbsp;No grip trials recorded</div>",unsafe_allow_html=True)
     with vision_col:
         with st.container(border=True):
             title("📷","Live AI Vision")
@@ -194,18 +194,18 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
                 st.image(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB),use_container_width=True)
                 st.session_state.detections=detections
             else:
-                st.markdown("<div style='height:164px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5;font-size:13px'>Live camera preview · waiting for local camera</div>",unsafe_allow_html=True)
+                st.markdown("<div style='height:145px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5;font-size:13px'>Live camera preview · waiting for local camera</div>",unsafe_allow_html=True)
             st.caption("Object recognition · awaiting camera/model")
     with grip_col:
         with st.container(border=True):
             title("🧠","Predictive Grip Analysis")
-            st.plotly_chart(gauge(st.session_state.grip_target,"Grip Command","%",100,"#20CFA4",160),use_container_width=True,config={"displayModeBar":False})
+            st.plotly_chart(gauge(st.session_state.grip_target,"Grip Command","%",100,"#20CFA4",138),use_container_width=True,config={"displayModeBar":False})
             st.caption("Target force · Not calibrated")
             st.caption("Slip probability · Not measured")
             st.caption("Grip status · Simulation")
 
     # Row 2: equal-height meters and health.
-    force_col,servo_col,health_col=st.columns([1.25,1.55,.95],gap="small")
+    force_col,servo_col,health_col=st.columns([1.15,1.45,1.0],gap="small")
     with force_col:
         with st.container(border=True):
             title("📈","Force & Sensor Status")
@@ -213,7 +213,7 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
             for col,label,colr in zip(cols,["FSR 1","FSR 2","Vibration"],["#20CFA4","#F2B943","#8496A9"]):
                 with col:
                     st.markdown(f"<div style='text-align:center;color:#DCE6F0;font-size:12px;font-weight:600;white-space:nowrap;margin:2px 0 0'>{label}</div>",unsafe_allow_html=True)
-                    st.plotly_chart(gauge(0,"","%",100,colr,105),use_container_width=True,config={"displayModeBar":False},key=f"fsr_meter_{label}")
+                    st.plotly_chart(gauge(0,"","%",100,colr,92),use_container_width=True,config={"displayModeBar":False},key=f"fsr_meter_{label}")
     with servo_col:
         with st.container(border=True):
             title("⚙️","Servo Position Monitoring")
@@ -222,7 +222,7 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
             for col,label in zip(cols,names):
                 with col:
                     st.markdown(f"<div style='text-align:center;color:#DCE6F0;font-size:11px;font-weight:600;white-space:nowrap;margin:2px 0 0'>{label}</div>",unsafe_allow_html=True)
-                    st.plotly_chart(gauge(0,"","°",180,"#20C7B7",105),use_container_width=True,config={"displayModeBar":False},key=f"servo_meter_{label}")
+                    st.plotly_chart(gauge(0,"","°",180,"#20C7B7",92),use_container_width=True,config={"displayModeBar":False},key=f"servo_meter_{label}")
     with health_col:
         with st.container(border=True):
             title("🛡️","System Health")
@@ -241,26 +241,26 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
                 )
 
     # Row 3: charts use the same card height and aligned baselines.
-    perf_col,trend_col,object_col=st.columns([1.05,1.25,1.1],gap="small")
+    perf_col,trend_col,object_col=st.columns([1.0,1.2,1.0],gap="small")
     with perf_col:
         with st.container(border=True):
             title("📊","Grip Performance Analytics")
             fig=go.Figure(go.Pie(values=[1],labels=["No trials"],hole=.68,marker_colors=["#35495B"],textinfo="none",sort=False))
-            fig.update_layout(height=135,showlegend=False,margin=dict(l=0,r=0,t=0,b=0),paper_bgcolor="#192A3B",annotations=[dict(text="0<br><span style='font-size:10px'>Attempts</span>",x=.5,y=.5,showarrow=False,font=dict(size=19,color="#F2F6FA"))])
+            fig.update_layout(height=118,showlegend=False,margin=dict(l=0,r=0,t=0,b=0),paper_bgcolor="#192A3B",annotations=[dict(text="0<br><span style='font-size:10px'>Attempts</span>",x=.5,y=.5,showarrow=False,font=dict(size=19,color="#F2F6FA"))])
             st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False})
             st.caption("Trial analytics pending real tests")
     with trend_col:
         with st.container(border=True):
             title("📉","Force Trend (Real-Time)")
             fig=go.Figure()
-            fig.update_layout(height=135,margin=dict(l=32,r=5,t=3,b=20),paper_bgcolor="#192A3B",plot_bgcolor="#152638",font=dict(size=9,color="#DCE6F0"),xaxis=dict(title="Time (s)",gridcolor="#2B4054",title_font=dict(size=9)),yaxis=dict(title="Force (N)",range=[0,1],gridcolor="#2B4054",title_font=dict(size=9)),showlegend=False)
+            fig.update_layout(height=118,margin=dict(l=32,r=5,t=3,b=20),paper_bgcolor="#192A3B",plot_bgcolor="#152638",font=dict(size=9,color="#DCE6F0"),xaxis=dict(title="Time (s)",gridcolor="#2B4054",title_font=dict(size=9)),yaxis=dict(title="Force (N)",range=[0,1],gridcolor="#2B4054",title_font=dict(size=9)),showlegend=False)
             st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False})
             st.caption("Awaiting calibrated FSR samples")
     with object_col:
         with st.container(border=True):
             title("📊","Object-wise Grip Results")
             fig=go.Figure()
-            fig.update_layout(height=135,margin=dict(l=35,r=5,t=3,b=20),paper_bgcolor="#192A3B",plot_bgcolor="#152638",font=dict(size=9,color="#DCE6F0"),xaxis=dict(title="Object",gridcolor="#2B4054",title_font=dict(size=9)),yaxis=dict(title="Success %",range=[0,100],gridcolor="#2B4054",title_font=dict(size=9)),showlegend=False)
+            fig.update_layout(height=118,margin=dict(l=35,r=5,t=3,b=20),paper_bgcolor="#192A3B",plot_bgcolor="#152638",font=dict(size=9,color="#DCE6F0"),xaxis=dict(title="Object",gridcolor="#2B4054",title_font=dict(size=9)),yaxis=dict(title="Success %",range=[0,100],gridcolor="#2B4054",title_font=dict(size=9)),showlegend=False)
             st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False})
             st.caption("Awaiting verified grip trials")
 
