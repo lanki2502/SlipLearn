@@ -29,6 +29,19 @@ h1,h2,h3,h4,p,label{color:#F4F7FB}
 .stButton>button{background:linear-gradient(135deg,#087F83,#12A69B)!important;color:white!important;border:1px solid #35C9B9!important;border-radius:9px;font-weight:700;letter-spacing:.1px}
 .stButton>button:hover{background:linear-gradient(135deg,#0B9998,#20BFAE)!important;color:white!important}
 hr{border-color:#30485D!important}
+/* Readable type scale and high-contrast status banners */
+.stApp{font-size:16px!important}
+.stApp p,.stApp li,.stApp label,.stApp [data-testid="stCaptionContainer"]{font-size:15px!important;line-height:1.45!important}
+.stApp h1{font-size:2rem!important;font-weight:800!important;letter-spacing:-.6px!important}
+.stApp h2{font-size:1.5rem!important;font-weight:750!important}
+.stApp h3{font-size:1.15rem!important;font-weight:700!important}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p{font-size:14px!important}
+[data-testid="stSidebar"] [role="radiogroup"] label{font-size:15px!important;font-weight:600!important;padding:7px 8px!important}
+[data-testid="stAlert"]{border-radius:10px!important;border:1px solid #38536B!important;box-shadow:none!important}
+[data-testid="stAlert"][kind="success"],[data-testid="stAlert"]:has(svg[aria-label="Success"]){background:#12392F!important;color:#C8F7E4!important}
+[data-testid="stAlert"][kind="warning"],[data-testid="stAlert"]:has(svg[aria-label="Warning"]){background:#3A2D18!important;color:#FFE5A8!important}
+[data-testid="stAlert"] p,[data-testid="stAlert"] div{color:inherit!important;font-size:13px!important;font-weight:650!important}
+[data-testid="stCaptionContainer"]{color:#AFC2D4!important}
 </style>
 """, unsafe_allow_html=True)
 
@@ -119,6 +132,15 @@ if page=="Overview Dashboard":
     [data-testid="stCaptionContainer"]{font-size:.62rem!important;line-height:1.05!important}
     [data-testid="stPlotlyChart"]{margin:0!important;padding:0!important;min-width:0!important}
     [data-testid="stDataFrame"]{font-size:.66rem!important}
+/* Overview typography override: keep all labels comfortably readable */
+h1{font-size:1.65rem!important;line-height:1.15!important;font-weight:800!important}
+h2{font-size:1.22rem!important;line-height:1.2!important;font-weight:750!important}
+h3{font-size:1.02rem!important;line-height:1.2!important;font-weight:700!important}
+p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-size:.82rem!important;line-height:1.35!important}
+[data-testid="stSidebar"] label{font-size:.94rem!important;font-weight:600!important;padding:6px 5px!important}
+[data-testid="stSidebar"] [data-testid="stAlert"]{background:#173A32!important;border:1px solid #26765F!important}
+[data-testid="stSidebar"] [data-testid="stAlert"]:last-of-type{background:#3A2D18!important;border-color:#8A6A2E!important}
+[data-testid="stSidebar"] [data-testid="stAlert"] *{color:#F5F7FA!important;font-size:.78rem!important;font-weight:650!important}
     </style>
     """,unsafe_allow_html=True)
 
