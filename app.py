@@ -69,7 +69,7 @@ def gauge(value,title,suffix="",maximum=100,color="#20C7B7",height=205):
         gauge={"axis":{"range":[0,maximum],"tickcolor":"#8292A5","tickfont":{"size":8,"color":"#9FB0C2"},"nticks":3},
         "bar":{"color":color,"thickness":.23},"bgcolor":"#152438","borderwidth":0,
         "steps":[{"range":[0,maximum*.65],"color":"#1C3445"},{"range":[maximum*.65,maximum*.85],"color":"#403B2D"},{"range":[maximum*.85,maximum],"color":"#452E38"}]}))
-    fig.update_layout(height=height,margin=dict(l=4,r=4,t=34,b=8),paper_bgcolor="#192A3B",plot_bgcolor="#192A3B",font_color="#F3F6FA")
+    fig.update_layout(height=height,margin=dict(l=4,r=4,t=38,b=10),paper_bgcolor="#192A3B",plot_bgcolor="#192A3B",font_color="#F3F6FA")
     return fig
 
 def title(icon,text,caption=None):
@@ -188,9 +188,9 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
         with st.container(border=True):
             title("📋","Real-Time System Log")
             if st.session_state.activity:
-                st.dataframe(pd.DataFrame(st.session_state.activity[:5]),hide_index=True,use_container_width=True,height=132)
+                st.dataframe(pd.DataFrame(st.session_state.activity[:5]),hide_index=True,use_container_width=True,height=238)
             else:
-                st.markdown("<div style='height:112px;line-height:1.75;color:#D9E3ED;font-size:13px'>🟢 &nbsp;Software initialised<br>🟡 &nbsp;Arduino awaiting connection<br>🟡 &nbsp;Sensor calibration pending<br>⚪ &nbsp;No grip trials recorded</div>",unsafe_allow_html=True)
+                st.markdown("<div style='height:238px;line-height:2.0;color:#D9E3ED;font-size:14px;padding-top:8px'>🟢 &nbsp;Software initialised<br>🟡 &nbsp;Arduino awaiting connection<br>🟡 &nbsp;Sensor calibration pending<br>⚪ &nbsp;No grip trials recorded</div>",unsafe_allow_html=True)
     with vision_col:
         with st.container(border=True):
             title("📷","Live AI Vision")
@@ -199,12 +199,12 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
                 st.image(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB),use_container_width=True)
                 st.session_state.detections=detections
             else:
-                st.markdown("<div style='height:120px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5;font-size:13px'>Live camera preview · waiting for local camera</div>",unsafe_allow_html=True)
+                st.markdown("<div style='height:248px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5;font-size:13px'>Live camera preview · waiting for local camera</div>",unsafe_allow_html=True)
             st.caption("Object recognition · awaiting camera/model")
     with grip_col:
         with st.container(border=True):
             title("🧠","Predictive Grip Analysis")
-            st.plotly_chart(gauge(st.session_state.grip_target,"Grip Command","%",100,"#20CFA4",128),use_container_width=True,config={"displayModeBar":False})
+            st.plotly_chart(gauge(st.session_state.grip_target,"Grip Command","%",100,"#20CFA4",220),use_container_width=True,config={"displayModeBar":False})
             st.caption("Target force · Not calibrated")
             st.caption("Slip probability · Not measured")
             st.caption("Grip status · Simulation")
