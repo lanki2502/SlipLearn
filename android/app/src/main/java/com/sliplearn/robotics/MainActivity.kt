@@ -49,16 +49,16 @@ class MainActivity : Activity() {
             settings.setSupportMultipleWindows(false)
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    progress.progress = newProgress
-                    progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
+                    this@MainActivity.progress.progress = newProgress
+                    this@MainActivity.progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
                 }
             }
             webViewClient = object : WebViewClient() {
                 override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
-                    if (request?.isForMainFrame == true) errorPanel.visibility = View.VISIBLE
+                    if (request?.isForMainFrame == true) this@MainActivity.errorPanel.visibility = View.VISIBLE
                 }
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    errorPanel.visibility = View.GONE
+                    this@MainActivity.errorPanel.visibility = View.GONE
                 }
             }
         }
