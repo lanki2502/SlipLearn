@@ -155,7 +155,7 @@ if page=="Overview Dashboard":
             for col,label,colr in zip(cols,["FSR 1","FSR 2","Vibration"],["#20CFA4","#F2B943","#8496A9"]):
                 with col:
                     st.markdown(f"<div style='text-align:center;color:#DCE6F0;font-size:12px;font-weight:600;white-space:nowrap;margin:2px 0 0'>{label}</div>",unsafe_allow_html=True)
-                    st.plotly_chart(gauge(0,"","%",100,colr,105),use_container_width=True,config={"displayModeBar":False})
+                    st.plotly_chart(gauge(0,"","%",100,colr,105),use_container_width=True,config={"displayModeBar":False},key=f"fsr_meter_{label}")
     with servo_col:
         with st.container(border=True):
             title("⚙️","Servo Position Monitoring")
@@ -164,7 +164,7 @@ if page=="Overview Dashboard":
             for col,label in zip(cols,names):
                 with col:
                     st.markdown(f"<div style='text-align:center;color:#DCE6F0;font-size:11px;font-weight:600;white-space:nowrap;margin:2px 0 0'>{label}</div>",unsafe_allow_html=True)
-                    st.plotly_chart(gauge(0,"","°",180,"#20C7B7",105),use_container_width=True,config={"displayModeBar":False})
+                    st.plotly_chart(gauge(0,"","°",180,"#20C7B7",105),use_container_width=True,config={"displayModeBar":False},key=f"servo_meter_{label}")
     with health_col:
         with st.container(border=True):
             title("🛡️","System Health")
