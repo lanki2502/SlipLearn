@@ -92,10 +92,21 @@ with st.sidebar:
     """,unsafe_allow_html=True)
     page=st.radio("Navigation",pages,label_visibility="collapsed")
     st.divider()
-    st.success("SOFTWARE ONLINE")
-    st.warning("SIMULATION MODE · HARDWARE NOT CONNECTED")
-    st.caption("Arduino Uno R3 · awaiting connection")
-    st.caption("FSR and piezo calibration · pending")
+    st.markdown("""
+    <div style="background:#12392F;border:1px solid #23866A;border-radius:10px;padding:13px 12px;margin:8px 0 10px;color:#E5FFF5;font-size:15px;font-weight:750;letter-spacing:.3px">
+      <span style="color:#43E0A7">●</span>&nbsp; SOFTWARE ONLINE
+    </div>
+    <div style="background:#3A2D18;border:1px solid #9A7432;border-radius:10px;padding:13px 12px;margin:8px 0 12px;color:#FFF0C8;font-size:14px;font-weight:750;line-height:1.45">
+      <span style="color:#FFC85A">●</span>&nbsp; SIMULATION MODE<br>
+      <span style="font-size:12px;font-weight:550;color:#EBD8AF">Hardware not connected</span>
+    </div>
+    <div style="color:#D5E1EC;font-size:14px;line-height:1.55;margin:8px 2px">
+      <b style="color:#F5F8FC">Arduino Uno R3</b><br>Awaiting connection
+    </div>
+    <div style="color:#D5E1EC;font-size:14px;line-height:1.55;margin:8px 2px">
+      <b style="color:#F5F8FC">FSR and piezo sensors</b><br>Calibration pending
+    </div>
+    """,unsafe_allow_html=True)
 
 status=st.session_state.link.read_status()
 if page!="Overview Dashboard":
@@ -202,8 +213,19 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
     with health_col:
         with st.container(border=True):
             title("🛡️","System Health")
-            for line in ["🟡 Arduino Uno R3 · Pending","🟡 Camera · Stopped","🟡 Power (5V) · Pending","🟡 Safety · Pending"]:
-                st.markdown("<div style='background:#203247;border:1px solid #30465B;border-radius:7px;padding:5px 6px;margin:3px 0;font-size:11px;white-space:nowrap'>"+line+"</div>",unsafe_allow_html=True)
+            health_items = [
+                ("Arduino Uno R3", "SIMULATION · NOT CONNECTED", "amber"),
+                ("Camera", "STOPPED", "amber"),
+                ("Power (5V)", "NOT MONITORED", "amber"),
+                ("Safety status", "AWAITING HARDWARE TEST", "amber")
+            ]
+            for label, value, state in health_items:
+                st.markdown(
+                    f"<div style='display:flex;flex-direction:column;gap:3px;background:#203247;border:1px solid #3A536B;border-left:4px solid #E7AD45;border-radius:8px;padding:8px 10px;margin:5px 0;color:#F3F7FB'>"
+                    f"<span style='font-size:13px;font-weight:700'>{label}</span>"
+                    f"<span style='font-size:11px;font-weight:700;letter-spacing:.25px;color:#FFD27A'>● {value}</span></div>",
+                    unsafe_allow_html=True
+                )
 
     # Row 3: charts use the same card height and aligned baselines.
     perf_col,trend_col,object_col=st.columns([1.05,1.25,1.1],gap="small")
