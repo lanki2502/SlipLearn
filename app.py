@@ -155,14 +155,27 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
     </style>
     """,unsafe_allow_html=True)
 
-    # Header strip.
-    brand,sub,arduino,camera,mode=st.columns([1.0,2.0,1.05,.9,1.15],gap="small",vertical_alignment="center")
-    with brand: st.markdown("### <span style='color:#31D6C4'>◉</span> SlipLearn",unsafe_allow_html=True)
-    with sub: st.markdown("**AI-Based Autonomous Robotic Gripper**")
-    with arduino: st.markdown("🟡 Arduino Pending")
-    with camera: st.markdown("🟡 Camera Stopped")
-    with mode: st.markdown("**Operating Mode: Simulation**")
-    st.markdown("<div style='height:1px;background:#26394D;margin:2px 0 5px'></div>",unsafe_allow_html=True)
+    # Header strip: high-contrast status pills inspired by the supplied reference.
+    brand,sub,statuses=st.columns([1.0,1.8,2.7],gap="small",vertical_alignment="center")
+    with brand:
+        st.markdown("### <span style='color:#31D6C4'>◉</span> SlipLearn",unsafe_allow_html=True)
+    with sub:
+        st.markdown("**AI-Based Autonomous Robotic Gripper**")
+    with statuses:
+        st.markdown("""
+        <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:nowrap;padding:5px 0">
+          <div style="display:flex;align-items:center;gap:8px;background:#14283A;border:1px solid #36546A;border-radius:999px;padding:9px 13px;white-space:nowrap;color:#F4F8FC;font-size:14px;font-weight:650">
+            <span style="width:10px;height:10px;border-radius:50%;background:#F2B94B;box-shadow:0 0 8px #F2B94B"></span> Arduino Pending
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;background:#14283A;border:1px solid #36546A;border-radius:999px;padding:9px 13px;white-space:nowrap;color:#F4F8FC;font-size:14px;font-weight:650">
+            <span style="width:10px;height:10px;border-radius:50%;background:#F2B94B;box-shadow:0 0 8px #F2B94B"></span> Camera Stopped
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;background:#102B38;border:1px solid #1AAFA7;border-radius:999px;padding:9px 13px;white-space:nowrap;color:#F4F8FC;font-size:14px;font-weight:650">
+            <span style="color:#35D6C5;font-size:17px">◈</span> Operating Mode: <span style="color:#35D6C5">Simulation</span>
+          </div>
+        </div>
+        """,unsafe_allow_html=True)
+    st.markdown("<div style='height:1px;background:#26394D;margin:3px 0 6px'></div>",unsafe_allow_html=True)
 
     # Row 1: fixed-height cards, balanced columns.
     log_col,vision_col,grip_col=st.columns([1.05,1.65,1.05],gap="small")
