@@ -14,19 +14,21 @@ st.set_page_config(page_title="SlipLearn | Robotics Control Centre", page_icon="
 
 st.markdown("""
 <style>
-.stApp{background:#0D1725;color:#F3F6FA}
-[data-testid="stHeader"]{background:#0D1725}
-.block-container{max-width:1800px;padding-top:1rem}
-[data-testid="stSidebar"]{background:#111D2C;border-right:1px solid #2A3B50}
-[data-testid="stSidebar"] *{color:#E7EDF5}
-h1,h2,h3,h4,p,label{color:#F3F6FA}
-[data-testid="stMetric"]{background:#172638;border:1px solid #2B4057;padding:13px;border-radius:12px}
-[data-testid="stMetricLabel"]{color:#A9B8C9!important}
-[data-testid="stMetricValue"]{color:#F4F7FB!important}
-[data-testid="stVerticalBlockBorderWrapper"]{background:#152438;border:1px solid #2B4057;border-radius:13px}
-.stButton>button{background:#147D7A;color:white;border:1px solid #249D98;border-radius:8px;font-weight:650}
-.stButton>button:hover{background:#19948E;color:white}
-hr{border-color:#2B4057}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+.stApp{background:linear-gradient(135deg,#081321 0%,#0D1B2B 55%,#101F30 100%)!important;color:#F4F7FB!important;font-family:'Inter','Segoe UI',sans-serif!important}
+.stApp p,.stApp label,.stApp div{font-family:'Inter','Segoe UI',sans-serif}
+[data-testid="stHeader"]{background:#0B1725}
+.block-container{max-width:1800px;padding-top:.7rem}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#101E2D 0%,#0B1724 100%)!important;border-right:1px solid #29445A!important;box-shadow:5px 0 22px rgba(0,0,0,.16)}
+[data-testid="stSidebar"] *{color:#EAF2FA}
+h1,h2,h3,h4,p,label{color:#F4F7FB}
+[data-testid="stMetric"]{background:linear-gradient(145deg,#1B3044,#152639)!important;border:1px solid #35516A!important;padding:13px;border-radius:12px;box-shadow:0 5px 18px rgba(0,0,0,.12)}
+[data-testid="stMetricLabel"]{color:#AFC2D4!important}
+[data-testid="stMetricValue"]{color:#F7FAFD!important}
+[data-testid="stVerticalBlockBorderWrapper"]{background:linear-gradient(145deg,#1B2D40,#142438)!important;border:1px solid #35516A!important;border-radius:13px;box-shadow:0 5px 18px rgba(0,0,0,.12)}
+.stButton>button{background:linear-gradient(135deg,#087F83,#12A69B)!important;color:white!important;border:1px solid #35C9B9!important;border-radius:9px;font-weight:700;letter-spacing:.1px}
+.stButton>button:hover{background:linear-gradient(135deg,#0B9998,#20BFAE)!important;color:white!important}
+hr{border-color:#30485D!important}
 </style>
 """, unsafe_allow_html=True)
 
@@ -63,8 +65,18 @@ def title(icon,text,caption=None):
 
 pages=["Overview Dashboard","Live AI Vision","Object Identification","Gripper Control","Force & Slip Monitoring","Performance Analytics","Object Library","Calibration & Settings"]
 with st.sidebar:
-    st.markdown("## 🤖 SlipLearn")
-    st.caption("AI-BASED AUTONOMOUS ROBOTIC GRIPPER")
+    st.markdown("""
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 2px 4px">
+      <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SlipLearn robotic arm logo">
+        <path d="M10 49h13l5-12 9-5 5-13 10-5" stroke="#31D6C4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M40 19l-7-7m7 7 9 1m-9-1 2 10m2-17 6-5m-6 5-8 1" stroke="#31D6C4" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="28" cy="37" r="4" fill="#F2B94B"/><circle cx="42" cy="19" r="4" fill="#31D6C4"/>
+        <path d="M7 53h20" stroke="#31D6C4" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div><div style="font-size:24px;font-weight:800;letter-spacing:-.8px;color:#F5FAFF">SlipLearn</div>
+      <div style="font-size:9px;letter-spacing:1.2px;color:#91A9BC;font-weight:600">ROBOTICS CONTROL</div></div>
+    </div>
+    """,unsafe_allow_html=True)
     page=st.radio("Navigation",pages,label_visibility="collapsed")
     st.divider()
     st.success("SOFTWARE ONLINE")
@@ -112,7 +124,7 @@ if page=="Overview Dashboard":
 
     # Header strip.
     brand,sub,arduino,camera,mode=st.columns([1.0,2.0,1.05,.9,1.15],gap="small",vertical_alignment="center")
-    with brand: st.markdown("### 🤖 SlipLearn")
+    with brand: st.markdown("### <span style='color:#31D6C4'>◉</span> SlipLearn",unsafe_allow_html=True)
     with sub: st.markdown("**AI-Based Autonomous Robotic Gripper**")
     with arduino: st.markdown("🟡 Arduino Pending")
     with camera: st.markdown("🟡 Camera Stopped")
