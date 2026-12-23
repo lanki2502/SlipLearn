@@ -73,113 +73,108 @@ with st.sidebar:
     st.caption("FSR and piezo calibration · pending")
 
 status=st.session_state.link.read_status()
-h1,h2,h3=st.columns([2.2,1,1])
-with h1:
-    st.markdown("# SlipLearn")
-    st.caption("AI-Based Autonomous Robotic Gripper · Robotics Control Centre")
-with h2: st.metric("Operating mode","SIMULATION")
-with h3: st.metric("Camera","LIVE" if st.session_state.camera_running else "STOPPED")
-st.divider()
+if page!="Overview Dashboard":
+    h1,h2,h3=st.columns([2.2,1,1])
+    with h1:
+        st.markdown("# SlipLearn")
+        st.caption("AI-Based Autonomous Robotic Gripper · Robotics Control Centre")
+    with h2: st.metric("Operating mode","SIMULATION")
+    with h3: st.metric("Camera","LIVE" if st.session_state.camera_running else "STOPPED")
+    st.divider()
 
 if page=="Overview Dashboard":
-    # Fixed-height overview: all panels fit in the initial browser viewport.
+    # Reference-matched, single-screen control-room overview.
     st.markdown("""
     <style>
-    .block-container{padding-top:.15rem!important;padding-bottom:.15rem!important;max-width:1900px!important}
-    [data-testid="stHeader"]{height:0!important}
-    [data-testid="stToolbar"]{height:0!important}
-    [data-testid="stMetric"]{padding:4px 7px!important;min-height:0!important}
-    [data-testid="stVerticalBlockBorderWrapper"]{padding:0!important}
+    .block-container{padding:.05rem .45rem .05rem!important;max-width:100%!important}
+    [data-testid="stHeader"],[data-testid="stToolbar"],footer{display:none!important;height:0!important}
+    [data-testid="stSidebar"]{min-width:225px!important;max-width:225px!important;background:#101C2A!important}
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:.45rem!important}
+    .stApp{background:#0A1421!important}
+    [data-testid="stMetric"]{background:#1A2A3B!important;border:1px solid #2C4054!important;border-radius:10px!important;padding:5px 8px!important}
+    [data-testid="stVerticalBlockBorderWrapper"]{background:#172638!important;border:1px solid #31465B!important;border-radius:11px!important;padding:0!important}
     [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"]{gap:.18rem!important}
     h1{font-size:1.45rem!important;margin:0!important;padding:0!important}
-    h2{font-size:1.15rem!important;margin:0!important;padding:0!important}
-    h3{font-size:.88rem!important;margin:0 0 .12rem!important;padding:0!important}
-    p{margin-bottom:.18rem!important}
-    [data-testid="stCaptionContainer"]{font-size:.66rem!important;line-height:1.05!important}
-    [data-testid="stPlotlyChart"]{margin:0!important;padding:0!important}
-    [data-testid="stPlotlyChart"] iframe{height:112px!important}
-    div[data-testid="stButton"] button{min-height:1.7rem!important;padding:.1rem .35rem!important}
+    h2{font-size:1.08rem!important;margin:0!important;padding:0!important}
+    h3{font-size:.91rem!important;margin:0 0 .15rem!important;padding:0!important}
+    p{margin:0 0 .12rem!important}
+    [data-testid="stCaptionContainer"]{font-size:.67rem!important;line-height:1.05!important}
+    [data-testid="stPlotlyChart"]{padding:0!important;margin:0!important}
     </style>
     """,unsafe_allow_html=True)
-    # Minimal title strip; no separate oversized summary row.
-    h, a, b, c = st.columns([2.2,1,1,1],vertical_alignment="center")
-    with h: st.markdown("# SlipLearn  ·  Robotics Control Centre")
-    with a: st.markdown("🟢 **Software online**")
-    with b: st.markdown("🟡 **Arduino pending**")
-    with c: st.markdown("**SIMULATION MODE**")
+    # Slim header bar like the reference image.
+    brand,sub,arduino,camera,mode=st.columns([1.05,2.1,1.05,.9,1.1],vertical_alignment="center")
+    with brand: st.markdown("## 🤖 SlipLearn")
+    with sub: st.markdown("**AI-Based Autonomous Robotic Gripper**")
+    with arduino: st.markdown("🟡 Arduino Pending")
+    with camera: st.markdown("🟡 Camera Stopped")
+    with mode: st.markdown("**Operating Mode: Simulation**")
 
-    # Row 1: log, camera and grip analysis.
-    log_col, vision_col, grip_col = st.columns([1.0,1.55,1.0],gap="small")
+    # Top row: event log, central vision, predictive grip analysis.
+    log_col,vision_col,grip_col=st.columns([1.05,1.65,1.05],gap="small")
     with log_col:
         with st.container(border=True):
             title("▤","Real-Time System Log")
             if st.session_state.activity:
-                st.dataframe(pd.DataFrame(st.session_state.activity[:5]),hide_index=True,use_container_width=True,height=112)
+                st.dataframe(pd.DataFrame(st.session_state.activity[:5]),hide_index=True,use_container_width=True,height=130)
             else:
-                st.caption("🟢 Software initialised")
-                st.caption("🟡 Arduino awaiting connection")
-                st.caption("🟡 Sensor calibration pending")
-                st.caption("⚪ No grip trials recorded")
+                for line in ["🟢 Software initialised","🟡 Arduino awaiting connection","🟡 Sensor calibration pending","⚪ No grip trials recorded"]: st.caption(line)
     with vision_col:
         with st.container(border=True):
-            title("◎","Live AI Vision")
+            title("▣","Live AI Vision")
             frame,detections=st.session_state.vision.read() if st.session_state.camera_running else (None,[])
             if frame is not None:
                 st.image(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB),use_container_width=True)
                 st.session_state.detections=detections
             else:
-                st.markdown("<div style=\"height:112px;border:1px dashed #40536B;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#9BAABD;background:#101D2D\">Camera preview · local laptop camera</div>",unsafe_allow_html=True)
-            st.caption("Object classification model pending · cloud cannot access laptop webcam")
+                st.markdown("<div style=\"height:175px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5\">Live camera preview · available on local hardware</div>",unsafe_allow_html=True)
+            st.caption("Object class recognition model pending")
     with grip_col:
         with st.container(border=True):
             title("◉","Predictive Grip Analysis")
-            st.plotly_chart(gauge(st.session_state.grip_target,"Grip command","%",100),use_container_width=True,config={"displayModeBar":False},height=125)
-            st.caption("Target force: awaiting calibration")
-            st.caption("Slip status: unavailable · Grip: simulation")
+            st.plotly_chart(gauge(st.session_state.grip_target,"Grip command","%",100,"#20C7A5"),use_container_width=True,config={"displayModeBar":False},height=205)
+            st.caption("Target force · Awaiting calibration")
+            st.caption("Slip probability · Not measured")
+            st.caption("Grip status · Simulation")
 
-    # Row 2: three sensor meters, four servo position indicators and health.
-    sensor_col, servo_col, health_col = st.columns([1.15,1.55,1.0],gap="small")
-    with sensor_col:
+    # Middle row: force/sensor gauges, four servo gauges, health list.
+    force_col,servo_col,health_col=st.columns([1.25,1.55,.95],gap="small")
+    with force_col:
         with st.container(border=True):
             title("⌁","Force & Sensor Status")
-            x1,x2,x3=st.columns(3)
-            with x1: st.plotly_chart(gauge(0,"FSR 1","%",100,"#20C7B7"),use_container_width=True,config={"displayModeBar":False},height=120)
-            with x2: st.plotly_chart(gauge(0,"FSR 2","%",100,"#EBAF4B"),use_container_width=True,config={"displayModeBar":False},height=120)
-            with x3: st.plotly_chart(gauge(0,"Piezo","%",100,"#8394A8"),use_container_width=True,config={"displayModeBar":False},height=120)
-            st.caption("Sensor meters pending calibration")
+            cols=st.columns(3)
+            for col,label,colr in zip(cols,["FSR 1","FSR 2","Vibration"],["#20C7A5","#F2B84B","#8495A8"]):
+                with col: st.plotly_chart(gauge(0,label,"%",100,colr),use_container_width=True,config={"displayModeBar":False},height=165)
+            st.caption("Sensor values pending calibration")
     with servo_col:
         with st.container(border=True):
             title("⚙","Servo Position Monitoring")
-            ss=st.columns(4)
-            for i,col in enumerate(ss,1):
+            cols=st.columns(4)
+            for i,col in enumerate(cols,1):
                 with col:
-                    st.plotly_chart(gauge(0,"S"+str(i),"°",180,"#20C7B7"),use_container_width=True,config={"displayModeBar":False},height=120)
-                    st.caption("Pending")
+                    st.plotly_chart(gauge(0,"S"+str(i),"°",180,"#20C7B7"),use_container_width=True,config={"displayModeBar":False},height=165)
+                    st.caption(["Base","Shoulder","Elbow","Gripper"][i-1])
     with health_col:
         with st.container(border=True):
             title("⬡","System Health")
-            st.caption("🟢 Python · Online")
-            st.caption("🟡 Arduino Uno R3 · Pending")
-            st.caption("🟡 Camera · Stopped")
-            st.caption("🟡 FSR sensors · Pending")
-            st.caption("🟡 Piezo · Pending")
-            st.caption("🟡 Safety verification · Pending")
+            for line in ["🟡 Arduino Uno R3 · Pending","🟡 Camera · Stopped","🟡 Power monitor · Not fitted","🟡 Safety check · Pending"]: st.caption(line)
 
-    # Row 3: three compact analytics panels.
-    perf_col, trend_col, object_col = st.columns([1.0,1.45,1.15],gap="small")
+    # Bottom row: analytics donut, force line graph and object-wise bar graph.
+    perf_col,trend_col,object_col=st.columns([1.05,1.25,1.1],gap="small")
     with perf_col:
         with st.container(border=True):
             title("▥","Grip Performance Analytics")
-            st.metric("Verified grip attempts","0")
-            st.caption("Success / failed / slip rates appear after real trials.")
+            st.markdown("**No verified trials yet**")
+            st.caption("Successful · Failed · Slip detected")
+            st.caption("Attempt statistics will appear after real tests.")
     with trend_col:
         with st.container(border=True):
-            title("⌁","Force Trend · Real Time")
-            st.markdown("<div style=\"height:88px;border:1px dashed #40536B;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#9BAABD\">Waiting for calibrated FSR samples</div>",unsafe_allow_html=True)
+            title("⌁","Force Trend (Real-Time)")
+            st.markdown("<div style=\"height:130px;border:1px solid #2C4054;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#91A2B5\">Waiting for calibrated FSR 1 and FSR 2 samples</div>",unsafe_allow_html=True)
     with object_col:
         with st.container(border=True):
             title("▥","Object-wise Grip Results")
-            st.markdown("<div style=\"height:88px;border:1px dashed #40536B;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#9BAABD;text-align:center\">Success-rate graph after verified trials</div>",unsafe_allow_html=True)
+            st.markdown("<div style=\"height:130px;border:1px solid #2C4054;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#91A2B5;text-align:center\">Object success-rate graph<br>after verified trials</div>",unsafe_allow_html=True)
 
 elif page=="Live AI Vision":
     title("◎","Live AI Vision","Camera access requires running this app locally on your laptop.")
