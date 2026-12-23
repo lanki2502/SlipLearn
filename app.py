@@ -69,7 +69,7 @@ def gauge(value,title,suffix="",maximum=100,color="#20C7B7",height=205):
         gauge={"axis":{"range":[0,maximum],"tickcolor":"#8292A5","tickfont":{"size":8,"color":"#9FB0C2"},"nticks":3},
         "bar":{"color":color,"thickness":.23},"bgcolor":"#152438","borderwidth":0,
         "steps":[{"range":[0,maximum*.65],"color":"#1C3445"},{"range":[maximum*.65,maximum*.85],"color":"#403B2D"},{"range":[maximum*.85,maximum],"color":"#452E38"}]}))
-    fig.update_layout(height=height,margin=dict(l=2,r=2,t=24,b=0),paper_bgcolor="#192A3B",plot_bgcolor="#192A3B",font_color="#F3F6FA")
+    fig.update_layout(height=height,margin=dict(l=4,r=4,t=34,b=8),paper_bgcolor="#192A3B",plot_bgcolor="#192A3B",font_color="#F3F6FA")
     return fig
 
 def title(icon,text,caption=None):
@@ -133,17 +133,15 @@ if page=="Overview Dashboard":
     [data-testid="stSidebar"] [data-testid="stAlert"]{padding:5px 8px!important;margin:2px 0!important}
     [data-testid="stVerticalBlockBorderWrapper"]{background:#192A3B!important;border:1px solid #30465B!important;border-radius:10px!important;padding:0!important;min-width:0!important}
     [data-testid="stVerticalBlockBorderWrapper"]>div{padding:6px 8px!important}
-    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"]{gap:2px!important}\n    [data-testid="stVerticalBlock"]{gap:.45rem!important}\n    [data-testid="stHorizontalBlock"]{gap:.65rem!important;align-items:flex-start!important}\n    [data-testid="stVerticalBlockBorderWrapper"]{align-self:flex-start!important}\n    .block-container{padding-bottom:4px!important}\n    [data-testid="stCaptionContainer"]{margin-top:0!important;margin-bottom:0!important}
-    /* Remove Streamlit row/column excess spacing that creates large blank bands */
-    [data-testid="stHorizontalBlock"]{margin-bottom:0!important;padding-bottom:0!important}
-    [data-testid="stVerticalBlock"]{row-gap:.25rem!important}
-    [data-testid="stVerticalBlockBorderWrapper"]{margin-bottom:0!important}
-    [data-testid="stElementContainer"]{margin-bottom:0!important;padding-bottom:0!important}
-    [data-testid="stPlotlyChart"]{padding-bottom:0!important;margin-bottom:0!important}
-    
-    h1{font-size:1.35rem!important;line-height:1.05!important;margin:0!important;padding:0!important}
+    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"]{gap:2px!important}\n    /* Preserve Streamlit's natural element flow; tune only card spacing */
+    [data-testid="stHorizontalBlock"]{gap:.65rem!important;align-items:flex-start!important}
+    [data-testid="stVerticalBlockBorderWrapper"]{align-self:flex-start!important}
+    [data-testid="stVerticalBlockBorderWrapper"]>div{padding:10px 11px!important}
+    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"]{gap:.45rem!important}
+    [data-testid="stCaptionContainer"]{margin-top:4px!important;margin-bottom:3px!important}
+        h1{font-size:1.35rem!important;line-height:1.05!important;margin:0!important;padding:0!important}
     h2{font-size:1rem!important;line-height:1.1!important;margin:0!important;padding:0!important}
-    h3{font-size:.88rem!important;line-height:1.1!important;margin:0 0 3px!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
+    h3{font-size:.88rem!important;line-height:1.1!important;margin:0 0 9px!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
 [data-testid="column"]{min-width:0!important}
 [data-testid="stPlotlyChart"] iframe{max-width:100%!important}
     p{margin:0 0 2px!important}
@@ -206,7 +204,7 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
     with grip_col:
         with st.container(border=True):
             title("🧠","Predictive Grip Analysis")
-            st.plotly_chart(gauge(st.session_state.grip_target,"Grip Command","%",100,"#20CFA4",112),use_container_width=True,config={"displayModeBar":False})
+            st.plotly_chart(gauge(st.session_state.grip_target,"Grip Command","%",100,"#20CFA4",128),use_container_width=True,config={"displayModeBar":False})
             st.caption("Target force · Not calibrated")
             st.caption("Slip probability · Not measured")
             st.caption("Grip status · Simulation")
@@ -220,7 +218,7 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
             for col,label,colr in zip(cols,["FSR 1","FSR 2","Vibration"],["#20CFA4","#F2B943","#8496A9"]):
                 with col:
                     st.markdown(f"<div style='text-align:center;color:#DCE6F0;font-size:12px;font-weight:600;white-space:nowrap;margin:2px 0 0'>{label}</div>",unsafe_allow_html=True)
-                    st.plotly_chart(gauge(0,"","%",100,colr,100),use_container_width=True,config={"displayModeBar":False},key=f"fsr_meter_{label}")
+                    st.plotly_chart(gauge(0,"","%",100,colr,112),use_container_width=True,config={"displayModeBar":False},key=f"fsr_meter_{label}")
     with servo_col:
         with st.container(border=True):
             title("⚙️","Servo Position Monitoring")
@@ -229,7 +227,7 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
             for col,label in zip(cols,names):
                 with col:
                     st.markdown(f"<div style='text-align:center;color:#DCE6F0;font-size:11px;font-weight:600;white-space:nowrap;margin:2px 0 0'>{label}</div>",unsafe_allow_html=True)
-                    st.plotly_chart(gauge(0,"","°",180,"#20C7B7",100),use_container_width=True,config={"displayModeBar":False},key=f"servo_meter_{label}")
+                    st.plotly_chart(gauge(0,"","°",180,"#20C7B7",112),use_container_width=True,config={"displayModeBar":False},key=f"servo_meter_{label}")
     with health_col:
         with st.container(border=True):
             title("🛡️","System Health")
