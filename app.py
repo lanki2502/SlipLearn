@@ -134,6 +134,13 @@ if page=="Overview Dashboard":
     [data-testid="stVerticalBlockBorderWrapper"]{background:#192A3B!important;border:1px solid #30465B!important;border-radius:10px!important;padding:0!important;min-width:0!important}
     [data-testid="stVerticalBlockBorderWrapper"]>div{padding:6px 8px!important}
     [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"]{gap:2px!important}\n    [data-testid="stVerticalBlock"]{gap:.45rem!important}\n    [data-testid="stHorizontalBlock"]{gap:.65rem!important;align-items:flex-start!important}\n    [data-testid="stVerticalBlockBorderWrapper"]{align-self:flex-start!important}\n    .block-container{padding-bottom:4px!important}\n    [data-testid="stCaptionContainer"]{margin-top:0!important;margin-bottom:0!important}
+    /* Remove Streamlit row/column excess spacing that creates large blank bands */
+    [data-testid="stHorizontalBlock"]{margin-bottom:0!important;padding-bottom:0!important}
+    [data-testid="stVerticalBlock"]{row-gap:.25rem!important}
+    [data-testid="stVerticalBlockBorderWrapper"]{margin-bottom:0!important}
+    [data-testid="stElementContainer"]{margin-bottom:0!important;padding-bottom:0!important}
+    [data-testid="stPlotlyChart"]{padding-bottom:0!important;margin-bottom:0!important}
+    
     h1{font-size:1.35rem!important;line-height:1.05!important;margin:0!important;padding:0!important}
     h2{font-size:1rem!important;line-height:1.1!important;margin:0!important;padding:0!important}
     h3{font-size:.88rem!important;line-height:1.1!important;margin:0 0 3px!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
@@ -185,7 +192,7 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
             if st.session_state.activity:
                 st.dataframe(pd.DataFrame(st.session_state.activity[:5]),hide_index=True,use_container_width=True,height=132)
             else:
-                st.markdown("<div style='height:132px;line-height:1.85;color:#D9E3ED;font-size:13px'>🟢 &nbsp;Software initialised<br>🟡 &nbsp;Arduino awaiting connection<br>🟡 &nbsp;Sensor calibration pending<br>⚪ &nbsp;No grip trials recorded</div>",unsafe_allow_html=True)
+                st.markdown("<div style='height:112px;line-height:1.75;color:#D9E3ED;font-size:13px'>🟢 &nbsp;Software initialised<br>🟡 &nbsp;Arduino awaiting connection<br>🟡 &nbsp;Sensor calibration pending<br>⚪ &nbsp;No grip trials recorded</div>",unsafe_allow_html=True)
     with vision_col:
         with st.container(border=True):
             title("📷","Live AI Vision")
@@ -194,12 +201,12 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
                 st.image(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB),use_container_width=True)
                 st.session_state.detections=detections
             else:
-                st.markdown("<div style='height:145px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5;font-size:13px'>Live camera preview · waiting for local camera</div>",unsafe_allow_html=True)
+                st.markdown("<div style='height:120px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5;font-size:13px'>Live camera preview · waiting for local camera</div>",unsafe_allow_html=True)
             st.caption("Object recognition · awaiting camera/model")
     with grip_col:
         with st.container(border=True):
             title("🧠","Predictive Grip Analysis")
-            st.plotly_chart(gauge(st.session_state.grip_target,"Grip Command","%",100,"#20CFA4",138),use_container_width=True,config={"displayModeBar":False})
+            st.plotly_chart(gauge(st.session_state.grip_target,"Grip Command","%",100,"#20CFA4",112),use_container_width=True,config={"displayModeBar":False})
             st.caption("Target force · Not calibrated")
             st.caption("Slip probability · Not measured")
             st.caption("Grip status · Simulation")
@@ -213,7 +220,7 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
             for col,label,colr in zip(cols,["FSR 1","FSR 2","Vibration"],["#20CFA4","#F2B943","#8496A9"]):
                 with col:
                     st.markdown(f"<div style='text-align:center;color:#DCE6F0;font-size:12px;font-weight:600;white-space:nowrap;margin:2px 0 0'>{label}</div>",unsafe_allow_html=True)
-                    st.plotly_chart(gauge(0,"","%",100,colr,92),use_container_width=True,config={"displayModeBar":False},key=f"fsr_meter_{label}")
+                    st.plotly_chart(gauge(0,"","%",100,colr,100),use_container_width=True,config={"displayModeBar":False},key=f"fsr_meter_{label}")
     with servo_col:
         with st.container(border=True):
             title("⚙️","Servo Position Monitoring")
@@ -222,7 +229,7 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
             for col,label in zip(cols,names):
                 with col:
                     st.markdown(f"<div style='text-align:center;color:#DCE6F0;font-size:11px;font-weight:600;white-space:nowrap;margin:2px 0 0'>{label}</div>",unsafe_allow_html=True)
-                    st.plotly_chart(gauge(0,"","°",180,"#20C7B7",92),use_container_width=True,config={"displayModeBar":False},key=f"servo_meter_{label}")
+                    st.plotly_chart(gauge(0,"","°",180,"#20C7B7",100),use_container_width=True,config={"displayModeBar":False},key=f"servo_meter_{label}")
     with health_col:
         with st.container(border=True):
             title("🛡️","System Health")
@@ -234,9 +241,9 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
             ]
             for label, value, state in health_items:
                 st.markdown(
-                    f"<div style='display:flex;flex-direction:column;gap:5px;background:linear-gradient(110deg,#20354A,#1B2D40);border:1px solid #3A536B;border-left:4px solid #F0B84B;border-radius:9px;padding:10px 11px;margin:6px 0;color:#F4F8FC;box-shadow:0 3px 9px rgba(0,0,0,.12)'>"
-                    f"<span style='font-size:14px;line-height:1.2;font-weight:750;color:#F5F8FC'>{label}</span>"
-                    f"<span style='font-size:12px;line-height:1.25;font-weight:750;letter-spacing:.35px;color:#FFD27A'>● {value}</span></div>",
+                    f"<div style='display:flex;flex-direction:column;gap:2px;background:linear-gradient(110deg,#20354A,#1B2D40);border:1px solid #3A536B;border-left:4px solid #F0B84B;border-radius:9px;padding:6px 9px;margin:3px 0;color:#F4F8FC;box-shadow:0 3px 9px rgba(0,0,0,.12)'>"
+                    f"<span style='font-size:12px;line-height:1.15;font-weight:750;color:#F5F8FC'>{label}</span>"
+                    f"<span style='font-size:10px;line-height:1.15;font-weight:750;letter-spacing:.25px;color:#FFD27A'>● {value}</span></div>",
                     unsafe_allow_html=True
                 )
 
