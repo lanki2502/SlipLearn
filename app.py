@@ -123,14 +123,14 @@ if page=="Overview Dashboard":
     log_col,vision_col,grip_col=st.columns([1.05,1.65,1.05],gap="small")
     with log_col:
         with st.container(border=True):
-            title("▤","Real-Time System Log")
+            title("📋","Real-Time System Log")
             if st.session_state.activity:
                 st.dataframe(pd.DataFrame(st.session_state.activity[:5]),hide_index=True,use_container_width=True,height=142)
             else:
                 st.markdown("<div style='height:148px;line-height:2.0;color:#D9E3ED;font-size:13px'>🟢 &nbsp;Software initialised<br>🟡 &nbsp;Arduino awaiting connection<br>🟡 &nbsp;Sensor calibration pending<br>⚪ &nbsp;No grip trials recorded</div>",unsafe_allow_html=True)
     with vision_col:
         with st.container(border=True):
-            title("▣","Live AI Vision")
+            title("📷","Live AI Vision")
             frame,detections=st.session_state.vision.read() if st.session_state.camera_running else (None,[])
             if frame is not None:
                 st.image(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB),use_container_width=True)
@@ -140,7 +140,7 @@ if page=="Overview Dashboard":
             st.caption("Object recognition · awaiting camera/model")
     with grip_col:
         with st.container(border=True):
-            title("◉","Predictive Grip Analysis")
+            title("🧠","Predictive Grip Analysis")
             st.plotly_chart(gauge(st.session_state.grip_target,"Grip Command","%",100,"#20CFA4",160),use_container_width=True,config={"displayModeBar":False})
             st.caption("Target force · Not calibrated")
             st.caption("Slip probability · Not measured")
@@ -150,22 +150,24 @@ if page=="Overview Dashboard":
     force_col,servo_col,health_col=st.columns([1.25,1.55,.95],gap="small")
     with force_col:
         with st.container(border=True):
-            title("⌁","Force & Sensor Status")
+            title("📈","Force & Sensor Status")
             cols=st.columns(3,gap="small")
-            for col,label,colr in zip(cols,["FSR-1","FSR-2","VIB."],["#20CFA4","#F2B943","#8496A9"]):
+            for col,label,colr in zip(cols,["FSR 1","FSR 2","Vibration"],["#20CFA4","#F2B943","#8496A9"]):
                 with col:
-                    st.plotly_chart(gauge(0,label,"%",100,colr,112),use_container_width=True,config={"displayModeBar":False})
+                    st.markdown(f"<div style='text-align:center;color:#DCE6F0;font-size:12px;font-weight:600;white-space:nowrap;margin:2px 0 0'>{label}</div>",unsafe_allow_html=True)
+                    st.plotly_chart(gauge(0,"","%",100,colr,105),use_container_width=True,config={"displayModeBar":False})
     with servo_col:
         with st.container(border=True):
-            title("⚙","Servo Position Monitoring")
+            title("⚙️","Servo Position Monitoring")
             cols=st.columns(4,gap="small")
-            names=["S1 Base","S2 Shldr","S3 Elbow","S4 Grip"]
+            names=["S1 (Base)","S2 (Shoulder)","S3 (Elbow)","S4 (Gripper)"]
             for col,label in zip(cols,names):
                 with col:
-                    st.plotly_chart(gauge(0,label,"°",180,"#20C7B7",112),use_container_width=True,config={"displayModeBar":False})
+                    st.markdown(f"<div style='text-align:center;color:#DCE6F0;font-size:11px;font-weight:600;white-space:nowrap;margin:2px 0 0'>{label}</div>",unsafe_allow_html=True)
+                    st.plotly_chart(gauge(0,"","°",180,"#20C7B7",105),use_container_width=True,config={"displayModeBar":False})
     with health_col:
         with st.container(border=True):
-            title("⬡","System Health")
+            title("🛡️","System Health")
             for line in ["🟡 Arduino Uno R3 · Pending","🟡 Camera · Stopped","🟡 Power (5V) · Pending","🟡 Safety · Pending"]:
                 st.markdown("<div style='background:#203247;border:1px solid #30465B;border-radius:7px;padding:5px 6px;margin:3px 0;font-size:11px;white-space:nowrap'>"+line+"</div>",unsafe_allow_html=True)
 
@@ -173,21 +175,21 @@ if page=="Overview Dashboard":
     perf_col,trend_col,object_col=st.columns([1.05,1.25,1.1],gap="small")
     with perf_col:
         with st.container(border=True):
-            title("▥","Grip Performance Analytics")
+            title("📊","Grip Performance Analytics")
             fig=go.Figure(go.Pie(values=[1],labels=["No trials"],hole=.68,marker_colors=["#35495B"],textinfo="none",sort=False))
             fig.update_layout(height=135,showlegend=False,margin=dict(l=0,r=0,t=0,b=0),paper_bgcolor="#192A3B",annotations=[dict(text="0<br><span style='font-size:10px'>Attempts</span>",x=.5,y=.5,showarrow=False,font=dict(size=19,color="#F2F6FA"))])
             st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False})
             st.caption("Trial analytics pending real tests")
     with trend_col:
         with st.container(border=True):
-            title("⌁","Force Trend (Real-Time)")
+            title("📉","Force Trend (Real-Time)")
             fig=go.Figure()
             fig.update_layout(height=135,margin=dict(l=32,r=5,t=3,b=20),paper_bgcolor="#192A3B",plot_bgcolor="#152638",font=dict(size=9,color="#DCE6F0"),xaxis=dict(title="Time (s)",gridcolor="#2B4054",title_font=dict(size=9)),yaxis=dict(title="Force (N)",range=[0,1],gridcolor="#2B4054",title_font=dict(size=9)),showlegend=False)
             st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False})
             st.caption("Awaiting calibrated FSR samples")
     with object_col:
         with st.container(border=True):
-            title("▥","Object-wise Grip Results")
+            title("📊","Object-wise Grip Results")
             fig=go.Figure()
             fig.update_layout(height=135,margin=dict(l=35,r=5,t=3,b=20),paper_bgcolor="#192A3B",plot_bgcolor="#152638",font=dict(size=9,color="#DCE6F0"),xaxis=dict(title="Object",gridcolor="#2B4054",title_font=dict(size=9)),yaxis=dict(title="Success %",range=[0,100],gridcolor="#2B4054",title_font=dict(size=9)),showlegend=False)
             st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False})
