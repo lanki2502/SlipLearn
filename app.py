@@ -234,9 +234,9 @@ p, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"]{font-
             ]
             for label, value, state in health_items:
                 st.markdown(
-                    f"<div style='display:flex;flex-direction:column;gap:3px;background:#203247;border:1px solid #3A536B;border-left:4px solid #E7AD45;border-radius:8px;padding:8px 10px;margin:5px 0;color:#F3F7FB'>"
-                    f"<span style='font-size:13px;font-weight:700'>{label}</span>"
-                    f"<span style='font-size:11px;font-weight:700;letter-spacing:.25px;color:#FFD27A'>● {value}</span></div>",
+                    f"<div style='display:flex;flex-direction:column;gap:5px;background:linear-gradient(110deg,#20354A,#1B2D40);border:1px solid #3A536B;border-left:4px solid #F0B84B;border-radius:9px;padding:10px 11px;margin:6px 0;color:#F4F8FC;box-shadow:0 3px 9px rgba(0,0,0,.12)'>"
+                    f"<span style='font-size:14px;line-height:1.2;font-weight:750;color:#F5F8FC'>{label}</span>"
+                    f"<span style='font-size:12px;line-height:1.25;font-weight:750;letter-spacing:.35px;color:#FFD27A'>● {value}</span></div>",
                     unsafe_allow_html=True
                 )
 
