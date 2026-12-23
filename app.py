@@ -89,7 +89,7 @@ if page=="Overview Dashboard":
     .stApp{background:#0B1522!important;color:#F2F6FA!important}
     [data-testid="stHeader"],[data-testid="stToolbar"],footer{display:none!important}
     .block-container{width:100%!important;max-width:none!important;padding:2px 10px 2px 10px!important}
-    [data-testid="stSidebar"]{display:block!important;width:242px!important;min-width:242px!important;max-width:242px!important;background:#101C2A!important;border-right:1px solid #26394D!important}
+    [data-testid="stSidebar"]{display:block!important;visibility:visible!important;width:250px!important;min-width:250px!important;max-width:250px!important;flex:0 0 250px!important;background:#101C2A!important;border-right:1px solid #26394D!important;transform:none!important}[data-testid="stSidebar"]>div{width:250px!important;min-width:250px!important}[data-testid="stSidebar"] [data-testid="stSidebarContent"]{width:250px!important;padding:12px 10px!important}[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2{white-space:nowrap!important;font-size:1.45rem!important}
     [data-testid="stSidebar"]>div{width:242px!important}
     [data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:.35rem!important}
     [data-testid="stSidebar"] h2{font-size:1.35rem!important;margin:10px 0 2px!important}
