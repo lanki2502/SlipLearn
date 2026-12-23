@@ -50,15 +50,15 @@ def log_event(message):
 def gauge(value,title,suffix="",maximum=100,color="#20C7B7",height=205):
     fig=go.Figure(go.Indicator(mode="gauge+number",value=max(0,min(float(value),maximum)),
         number={"suffix":suffix,"font":{"size":27,"color":"#F3F6FA"}},
-        title={"text":title,"font":{"size":13,"color":"#B7C5D5"}},
-        gauge={"axis":{"range":[0,maximum],"tickcolor":"#8292A5","tickfont":{"size":9,"color":"#9FB0C2"},"nticks":3},
+        title={"text":title,"font":{"size":11,"color":"#B7C5D5"}},
+        gauge={"axis":{"range":[0,maximum],"tickcolor":"#8292A5","tickfont":{"size":8,"color":"#9FB0C2"},"nticks":3},
         "bar":{"color":color,"thickness":.23},"bgcolor":"#152438","borderwidth":0,
         "steps":[{"range":[0,maximum*.65],"color":"#1C3445"},{"range":[maximum*.65,maximum*.85],"color":"#403B2D"},{"range":[maximum*.85,maximum],"color":"#452E38"}]}))
     fig.update_layout(height=height,margin=dict(l=2,r=2,t=24,b=0),paper_bgcolor="#192A3B",plot_bgcolor="#192A3B",font_color="#F3F6FA")
     return fig
 
 def title(icon,text,caption=None):
-    st.markdown(f"### {icon}  {text}")
+    st.markdown(f"### <span style='color:#35D6C5;font-size:1.05em;margin-right:7px'>{icon}</span> {text}",unsafe_allow_html=True)
     if caption: st.caption(caption)
 
 pages=["Overview Dashboard","Live AI Vision","Object Identification","Gripper Control","Force & Slip Monitoring","Performance Analytics","Object Library","Calibration & Settings"]
@@ -100,7 +100,9 @@ if page=="Overview Dashboard":
     [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlock"]{gap:2px!important}
     h1{font-size:1.35rem!important;line-height:1.05!important;margin:0!important;padding:0!important}
     h2{font-size:1rem!important;line-height:1.1!important;margin:0!important;padding:0!important}
-    h3{font-size:.88rem!important;line-height:1.1!important;margin:0 0 3px!important;padding:0!important;white-space:nowrap}
+    h3{font-size:.88rem!important;line-height:1.1!important;margin:0 0 3px!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
+[data-testid="column"]{min-width:0!important}
+[data-testid="stPlotlyChart"] iframe{max-width:100%!important}
     p{margin:0 0 2px!important}
     [data-testid="stCaptionContainer"]{font-size:.62rem!important;line-height:1.05!important}
     [data-testid="stPlotlyChart"]{margin:0!important;padding:0!important;min-width:0!important}
@@ -150,14 +152,14 @@ if page=="Overview Dashboard":
         with st.container(border=True):
             title("⌁","Force & Sensor Status")
             cols=st.columns(3,gap="small")
-            for col,label,colr in zip(cols,["FSR 1","FSR 2","Vibration"],["#20CFA4","#F2B943","#8496A9"]):
+            for col,label,colr in zip(cols,["FSR-1","FSR-2","VIB."],["#20CFA4","#F2B943","#8496A9"]):
                 with col:
                     st.plotly_chart(gauge(0,label,"%",100,colr,112),use_container_width=True,config={"displayModeBar":False})
     with servo_col:
         with st.container(border=True):
             title("⚙","Servo Position Monitoring")
             cols=st.columns(4,gap="small")
-            names=["S1 Base","S2 Shoulder","S3 Elbow","S4 Gripper"]
+            names=["S1 Base","S2 Shldr","S3 Elbow","S4 Grip"]
             for col,label in zip(cols,names):
                 with col:
                     st.plotly_chart(gauge(0,label,"°",180,"#20C7B7",112),use_container_width=True,config={"displayModeBar":False})
