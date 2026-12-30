@@ -236,12 +236,9 @@ if page=="Overview Dashboard":
     with vision_col:
         with st.container(border=True):
             title("📷","Live AI Vision")
-            st.caption("Direct laptop camera mode · run SlipLearn on your laptop for reliable live detection.")
-            st.info("The hosted website cannot open your laptop camera from the cloud server. Use Live AI Vision in the sidebar to open your laptop camera securely in your browser.")
-            if st.button("OPEN LIVE AI VISION", key="overview_open_browser_camera", use_container_width=True):
-                st.session_state.page_navigation = "Live AI Vision"
-                st.rerun()
-            st.markdown("<div style='height:185px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5;font-size:14px'>Open Live AI Vision to start your browser camera</div>", unsafe_allow_html=True)
+            st.caption("Browser camera mode · allow camera access when your browser asks.")
+            st.info("To use your laptop camera on this hosted website, select Live AI Vision from the sidebar. Your browser will ask for camera permission.")
+            st.markdown("<div style='height:185px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5;font-size:14px'>Select Live AI Vision in the sidebar to start your browser camera</div>", unsafe_allow_html=True)
     with grip_col:
         with st.container(border=True):
             title("🧠","Predictive Grip Analysis")
