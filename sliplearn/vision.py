@@ -50,8 +50,15 @@ class VisionSystem:
                     return
                 except Exception as error:
                     self.model_error = f"Could not load {path.name}: {error}"
-        if self.model is None:
-            self.model_error = "YOLO weights not found in the project folder; using contour candidates."
+        # Ultralytics downloads the official lightweight weights on first use.
+        # If the hosted/local environment has no network, keep the contour fallback.
+        try:
+            self.model = YOLO("yolo11n.pt")
+            self.model_name = "YOLO11n (pretrained)"
+            self.model_error = None
+        except Exception as error:
+            self.model = None
+            self.model_error = f"YOLO11 weights unavailable: {error}. Using contour candidates."
 
     def start(self):
         if self.running:
@@ -105,6 +112,15 @@ class VisionSystem:
                 0.55, (0, 220, 80), 2
             )
         return detections
+
+    def detect_frame(self, frame):
+        """Return semantic YOLO detections when available, otherwise shape candidates."""
+        if self.model is not None:
+            try:
+                return self._detect_yolo(frame)
+            except Exception as error:
+                self.model_error = f"YOLO inference error: {error}"
+        return self._detect_contours(frame)
 
     def _detect_contours(self, frame):
         small = cv2.resize(frame, (320, 180), interpolation=cv2.INTER_AREA)
