@@ -7,11 +7,14 @@ import threading
 import time
 from pathlib import Path
 
-import cv2
+try:
+    import cv2
+except Exception:
+    cv2 = None
 
 try:
     from ultralytics import YOLO
-except ImportError:
+except Exception:
     YOLO = None
 
 
@@ -36,6 +39,9 @@ class VisionSystem:
         self._load_model()
 
     def _load_model(self):
+        if cv2 is None:
+            self.model_error = "OpenCV is unavailable in this cloud runtime. Run the local launcher for camera vision."
+            return
         if YOLO is None:
             self.model_error = "Ultralytics is not installed; using contour candidates."
             return
@@ -61,6 +67,9 @@ class VisionSystem:
             self.model_error = f"YOLO11 weights unavailable: {error}. Using contour candidates."
 
     def start(self):
+        if cv2 is None:
+            self.camera_error = "OpenCV is unavailable in this runtime. Use the local Windows launcher for camera access."
+            return False
         if self.running:
             return True
         # On Windows, DirectShow is usually more reliable for built-in webcams.
@@ -115,6 +124,9 @@ class VisionSystem:
 
     def detect_frame(self, frame):
         """Return semantic YOLO detections when available, otherwise shape candidates."""
+        if cv2 is None:
+            self.model_error = "OpenCV is unavailable; camera detection is disabled in this runtime."
+            return []
         if self.model is not None:
             try:
                 return self._detect_yolo(frame)
