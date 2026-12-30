@@ -322,6 +322,12 @@ elif page=="Live AI Vision":
         key="sliplearn-laptop-camera",
         video_processor_factory=BrowserCameraProcessor,
         media_stream_constraints={"video": True, "audio": False},
+        rtc_configuration={
+            "iceServers": [
+                {"urls": ["stun:stun.l.google.com:19302"]},
+                {"urls": ["stun:stun1.l.google.com:19302"]},
+            ]
+        },
         async_processing=True,
     )
     if ctx.video_processor:
@@ -334,6 +340,7 @@ elif page=="Live AI Vision":
             st.caption("No object candidates detected in the current frame.")
     else:
         st.caption("Camera is waiting for browser permission or has not started.")
+        st.info("If the connection warning remains, stop the camera, reload this page, and start it again. Some school, office, VPN, or mobile networks block direct WebRTC traffic and require a TURN relay; a public STUN server cannot fix every network.")
     st.caption("Current vision stage detects object-shaped contours only. Trained bottle/cup/book recognition is a later software step.")
 
 elif page=="Object Identification":
