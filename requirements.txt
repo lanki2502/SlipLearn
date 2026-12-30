@@ -7,3 +7,4 @@ pyserial
 plotly
 streamlit-webrtc
 av
+ultralytics
