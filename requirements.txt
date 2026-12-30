@@ -5,3 +5,5 @@ pandas
 Pillow
 pyserial
 plotly
+streamlit-webrtc
+av
