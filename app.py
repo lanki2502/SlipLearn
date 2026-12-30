@@ -240,39 +240,35 @@ if page=="Overview Dashboard":
     with vision_col:
         with st.container(border=True):
             title("📷","Live AI Vision")
-            camera_ctx = webrtc_streamer(
-                key="sliplearn-laptop-camera",
-                video_processor_factory=BrowserCameraProcessor,
-                media_stream_constraints={"video": True, "audio": False},
-                rtc_configuration={
-                    "iceServers": [
-                        {"urls": ["stun:stun.l.google.com:19302"]},
-                        {"urls": ["stun:stun1.l.google.com:19302"]},
-                    ]
-                },
-                video_html_attrs={
-                            "controls": False,
-                            "autoPlay": True,
-                            "playsInline": True,
-                            "muted": True,
-                        },
-                
-                async_processing=True,
-            )
-            if camera_ctx.video_processor:
-                detections = camera_ctx.video_processor.latest_detections
-                frame_count = camera_ctx.video_processor.frame_count
-                st.session_state.detections = detections
-                st.caption(f"Camera frames processed: {frame_count}")
-                if frame_count == 0:
-                    st.warning("Camera has started, but no video frames have arrived yet. Check browser permission and network connection.")
-                elif detections:
-                    st.success(f"Live camera active · {len(detections)} object candidates detected")
+            st.caption("Direct laptop camera mode · run SlipLearn on your laptop for reliable live detection.")
+            cam_start, cam_stop = st.columns(2)
+            with cam_start:
+                if st.button("START CAMERA", key="overview_local_camera_start", use_container_width=True):
+                    camera_ok = st.session_state.vision.start()
+                    st.session_state.camera_running = bool(camera_ok)
+                    log_event("Laptop camera started" if camera_ok else "Laptop camera could not open")
+                    if not camera_ok:
+                        st.error("Could not open laptop camera. Close other camera apps and check Windows camera permission.")
+            with cam_stop:
+                if st.button("STOP CAMERA", key="overview_local_camera_stop", use_container_width=True):
+                    st.session_state.vision.stop()
+                    st.session_state.camera_running = False
+                    log_event("Laptop camera stopped")
+            @st.fragment(run_every="500ms")
+            def overview_camera_preview():
+                frame, detections = st.session_state.vision.read() if st.session_state.camera_running else (None, [])
+                if frame is not None:
+                    st.image(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+                    st.session_state.detections = detections
+                    st.caption(f"LIVE · {len(detections)} object candidates")
+                    if detections:
+                        st.dataframe(pd.DataFrame(detections), use_container_width=True, hide_index=True)
+                elif st.session_state.camera_running:
+                    st.warning("Camera started; waiting for the first frame.")
                 else:
-                    st.caption("Live camera active · no object candidates in current frame")
-            else:
-                st.caption("Press START in the camera panel and allow browser camera permission.")
-            st.caption("Contour-based candidates only · trained object recognition is the next step.")
+                    st.markdown("<div style='height:185px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5;font-size:14px'>Laptop camera is stopped</div>", unsafe_allow_html=True)
+            overview_camera_preview()
+            st.caption("Contour detection currently marks object candidates. Trained object-name recognition is a separate next step.")
     with grip_col:
         with st.container(border=True):
             title("🧠","Predictive Grip Analysis")
