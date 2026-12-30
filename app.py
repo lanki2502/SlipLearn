@@ -250,16 +250,26 @@ if page=="Overview Dashboard":
                         {"urls": ["stun:stun1.l.google.com:19302"]},
                     ]
                 },
+                video_html_attrs={
+                            "controls": False,
+                            "autoPlay": True,
+                            "playsInline": True,
+                            "muted": True,
+                        },
+                
                 async_processing=True,
             )
             if camera_ctx.video_processor:
                 detections = camera_ctx.video_processor.latest_detections
+                frame_count = camera_ctx.video_processor.frame_count
                 st.session_state.detections = detections
-                st.caption(f"Camera frames processed: {camera_ctx.video_processor.frame_count}")
-                if detections:
-                    st.caption(f"Object candidates detected: {len(detections)}")
+                st.caption(f"Camera frames processed: {frame_count}")
+                if frame_count == 0:
+                    st.warning("Camera has started, but no video frames have arrived yet. Check browser permission and network connection.")
+                elif detections:
+                    st.success(f"Live camera active · {len(detections)} object candidates detected")
                 else:
-                    st.caption("Camera connected · no object candidates in current frame")
+                    st.caption("Live camera active · no object candidates in current frame")
             else:
                 st.caption("Press START in the camera panel and allow browser camera permission.")
             st.caption("Contour-based candidates only · trained object recognition is the next step.")
@@ -344,16 +354,27 @@ elif page=="Live AI Vision":
                 {"urls": ["stun:stun1.l.google.com:19302"]},
             ]
         },
+        video_html_attrs={
+                    "controls": False,
+                    "autoPlay": True,
+                    "playsInline": True,
+                    "muted": True,
+                },
+        
         async_processing=True,
     )
     if ctx.video_processor:
         detections = ctx.video_processor.latest_detections
+        frame_count = ctx.video_processor.frame_count
         st.session_state.detections = detections
-        st.caption(f"Camera frames processed: {ctx.video_processor.frame_count}")
-        if detections:
+        st.caption(f"Camera frames processed: {frame_count}")
+        if frame_count == 0:
+            st.warning("Camera has started, but no video frames have arrived yet. Check browser permission and network connection.")
+        elif detections:
+            st.success(f"Live camera active · {len(detections)} object candidates detected")
             st.dataframe(pd.DataFrame(detections), use_container_width=True, hide_index=True)
         else:
-            st.caption("No object candidates detected in the current frame.")
+            st.caption("Live camera active · no object candidates detected in the current frame.")
     else:
         st.caption("Camera is waiting for browser permission or has not started.")
         st.info("If the connection warning remains, stop the camera, reload this page, and start it again. Some school, office, VPN, or mobile networks block direct WebRTC traffic and require a TURN relay; a public STUN server cannot fix every network.")
