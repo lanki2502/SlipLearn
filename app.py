@@ -254,13 +254,14 @@ if page=="Overview Dashboard":
                     st.session_state.vision.stop()
                     st.session_state.camera_running = False
                     log_event("Laptop camera stopped")
-            @st.fragment(run_every="500ms")
+            @st.fragment(run_every="200ms")
             def overview_camera_preview():
                 frame, detections = st.session_state.vision.read() if st.session_state.camera_running else (None, [])
                 if frame is not None:
                     st.image(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), use_container_width=True)
                     st.session_state.detections = detections
-                    st.caption(f"LIVE · {len(detections)} object candidates")
+                    model_label = st.session_state.vision.model_name
+                    st.caption(f"LIVE · {len(detections)} detections · Model: {model_label}")
                     if detections:
                         st.dataframe(pd.DataFrame(detections), use_container_width=True, hide_index=True)
                 elif st.session_state.camera_running:
