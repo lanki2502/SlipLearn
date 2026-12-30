@@ -1,4 +1,7 @@
-import cv2
+try:
+    import cv2
+except Exception:
+    cv2 = None
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -24,6 +27,9 @@ class BrowserCameraProcessor(VideoProcessorBase):
 
     def recv(self, frame):
         image = frame.to_ndarray(format="bgr24")
+        if cv2 is None:
+            self.latest_detections = []
+            return frame
         image = cv2.resize(image, (640, 360), interpolation=cv2.INTER_AREA)
         self.frame_count += 1
         # Infer every third frame to keep the browser preview responsive.
@@ -234,11 +240,11 @@ if page=="Overview Dashboard":
             cam_start, cam_stop = st.columns(2)
             with cam_start:
                 if st.button("START CAMERA", key="overview_local_camera_start", use_container_width=True):
-                    camera_ok = st.session_state.vision.start()
+                    camera_ok = st.session_state.vision.start() if cv2 is not None else False
                     st.session_state.camera_running = bool(camera_ok)
                     log_event("Laptop camera started" if camera_ok else "Laptop camera could not open")
                     if not camera_ok:
-                        st.error("Could not open laptop camera. Close other camera apps and check Windows camera permission.")
+                        st.error(st.session_state.vision.camera_error or "Camera access requires the local Windows launcher; the hosted website cannot access your laptop camera directly.")
             with cam_stop:
                 if st.button("STOP CAMERA", key="overview_local_camera_stop", use_container_width=True):
                     st.session_state.vision.stop()
@@ -248,7 +254,10 @@ if page=="Overview Dashboard":
             def overview_camera_preview():
                 frame, detections = st.session_state.vision.read() if st.session_state.camera_running else (None, [])
                 if frame is not None:
-                    st.image(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+                    if cv2 is not None:
+                        st.image(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+                    else:
+                        st.warning("OpenCV is unavailable in this cloud runtime. Use the local launcher for laptop-camera access.")
                     st.session_state.detections = detections
                     model_label = st.session_state.vision.model_name
                     st.caption(f"LIVE · {len(detections)} detections · Model: {model_label}")
@@ -333,26 +342,30 @@ if page=="Overview Dashboard":
 elif page=="Live AI Vision":
     title("◎","Live AI Vision","Uses your laptop's camera through your browser. Allow camera permission when Chrome asks.")
     st.info("Open this page on your laptop in Chrome or Edge. The browser sends camera frames to the dashboard over the secure connection; no separate webcam is required.")
-    ctx = webrtc_streamer(
-        key="sliplearn-laptop-camera",
-        video_processor_factory=BrowserCameraProcessor,
-        media_stream_constraints={"video": True, "audio": False},
-        rtc_configuration={
-            "iceServers": [
-                {"urls": ["stun:stun.l.google.com:19302"]},
-                {"urls": ["stun:stun1.l.google.com:19302"]},
-            ]
-        },
-        video_html_attrs={
-                    "controls": False,
-                    "autoPlay": True,
-                    "playsInline": True,
-                    "muted": True,
-                },
-        
-        async_processing=True,
-    )
-    if ctx.video_processor:
+    if cv2 is None:
+        st.warning("Camera vision is unavailable in this cloud runtime because OpenCV did not load. The dashboard and simulation remain available. For camera use, run START_SLIPLEARN_LOCAL.bat on your laptop.")
+        ctx = None
+    else:
+        ctx = webrtc_streamer(
+                key="sliplearn-laptop-camera",
+            video_processor_factory=BrowserCameraProcessor,
+            media_stream_constraints={"video": True, "audio": False},
+            rtc_configuration={
+                "iceServers": [
+                    {"urls": ["stun:stun.l.google.com:19302"]},
+                    {"urls": ["stun:stun1.l.google.com:19302"]},
+                ]
+            },
+            video_html_attrs={
+                        "controls": False,
+                        "autoPlay": True,
+                        "playsInline": True,
+                        "muted": True,
+                    },
+            
+            async_processing=True,
+        )
+        if ctx is not None and ctx.video_processor:
         detections = ctx.video_processor.latest_detections
         frame_count = ctx.video_processor.frame_count
         st.session_state.detections = detections
@@ -367,7 +380,7 @@ elif page=="Live AI Vision":
             st.dataframe(pd.DataFrame(detections), use_container_width=True, hide_index=True)
         else:
             st.caption("Live camera active · no object candidates detected in the current frame.")
-    else:
+    elif ctx is not None:
         st.caption("Camera is waiting for browser permission or has not started.")
         st.info("If the connection warning remains, stop the camera, reload this page, and start it again. Some school, office, VPN, or mobile networks block direct WebRTC traffic and require a TURN relay; a public STUN server cannot fix every network.")
     st.caption("Current vision stage detects object-shaped contours only. Trained bottle/cup/book recognition is a later software step.")
