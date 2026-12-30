@@ -2,6 +2,8 @@ import cv2
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+import av
+from streamlit_webrtc import VideoProcessorBase, webrtc_streamer
 from datetime import datetime
 
 from sliplearn.config import load_config
@@ -11,6 +13,43 @@ from sliplearn.control import AdaptiveGripController
 from sliplearn.object_catalog import APPROVED_OBJECTS, check_object
 
 st.set_page_config(page_title="SlipLearn | Robotics Control Centre", page_icon="🤖", layout="wide", initial_sidebar_state="expanded")
+
+class BrowserCameraProcessor(VideoProcessorBase):
+    """Processes frames sent securely by the user's browser camera."""
+    def __init__(self):
+        self.latest_detections = []
+        self.frame_count = 0
+
+    def recv(self, frame):
+        image = frame.to_ndarray(format="bgr24")
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        blurred = cv2.GaussianBlur(gray, (5, 5), 0)
+        edges = cv2.Canny(blurred, 50, 150)
+        contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        detections = []
+        for contour in sorted(contours, key=cv2.contourArea, reverse=True):
+            area = float(cv2.contourArea(contour))
+            if area < 700:
+                continue
+            x, y, width, height = cv2.boundingRect(contour)
+            if width < 10 or height < 10:
+                continue
+            detections.append({
+                "label": "object candidate",
+                "confidence": None,
+                "bbox": [x, y, width, height],
+                "center_px": [x + width // 2, y + height // 2],
+                "area_px": int(area),
+            })
+            cv2.rectangle(image, (x, y), (x + width, y + height), (0, 220, 80), 2)
+            cv2.putText(image, "candidate", (x, max(20, y - 8)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 220, 80), 2)
+            if len(detections) >= 10:
+                break
+        self.latest_detections = detections
+        self.frame_count += 1
+        return av.VideoFrame.from_ndarray(image, format="bgr24")
+
 
 st.markdown("""
 <style>
@@ -277,25 +316,25 @@ if page=="Overview Dashboard":
             st.caption("Awaiting verified grip trials")
 
 elif page=="Live AI Vision":
-    title("◎","Live AI Vision","Camera access requires running this app locally on your laptop.")
-    a,b=st.columns(2)
-    with a:
-        if st.button("Start camera",use_container_width=True):
-            ok=st.session_state.vision.start()
-            st.session_state.camera_running=bool(ok)
-            log_event("Camera started" if ok else "Camera could not be opened")
-            st.rerun()
-    with b:
-        if st.button("Stop camera",use_container_width=True):
-            st.session_state.vision.stop(); st.session_state.camera_running=False
-            log_event("Camera stopped"); st.rerun()
-    frame,detections=st.session_state.vision.read() if st.session_state.camera_running else (None,[])
-    if frame is not None:
-        st.image(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB),use_container_width=True)
-        st.session_state.detections=detections
-        st.dataframe(pd.DataFrame(detections),use_container_width=True,hide_index=True)
-    else: st.info("No camera frame available.")
-    st.caption("Current OpenCV module finds contours. It does not yet recognise bottle/cup/book classes.")
+    title("◎","Live AI Vision","Uses your laptop's camera through your browser. Allow camera permission when Chrome asks.")
+    st.info("Open this page on your laptop in Chrome or Edge. The browser sends camera frames to the dashboard over the secure connection; no separate webcam is required.")
+    ctx = webrtc_streamer(
+        key="sliplearn-laptop-camera",
+        video_processor_factory=BrowserCameraProcessor,
+        media_stream_constraints={"video": True, "audio": False},
+        async_processing=True,
+    )
+    if ctx.video_processor:
+        detections = ctx.video_processor.latest_detections
+        st.session_state.detections = detections
+        st.caption(f"Camera frames processed: {ctx.video_processor.frame_count}")
+        if detections:
+            st.dataframe(pd.DataFrame(detections), use_container_width=True, hide_index=True)
+        else:
+            st.caption("No object candidates detected in the current frame.")
+    else:
+        st.caption("Camera is waiting for browser permission or has not started.")
+    st.caption("Current vision stage detects object-shaped contours only. Trained bottle/cup/book recognition is a later software step.")
 
 elif page=="Object Identification":
     title("◇","Object Identification","Manual catalogue verification until trained object recognition is integrated.")
