@@ -269,7 +269,9 @@ if page=="Overview Dashboard":
                 else:
                     st.markdown("<div style='height:185px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5;font-size:14px'>Laptop camera is stopped</div>", unsafe_allow_html=True)
             overview_camera_preview()
-            st.caption("Contour detection currently marks object candidates. Trained object-name recognition is a separate next step.")
+            st.caption(f"Vision model: {st.session_state.vision.model_name}. YOLO recognises common pretrained classes; custom project objects require training.")
+            if st.session_state.vision.model_error:
+                st.warning(st.session_state.vision.model_error)
     with grip_col:
         with st.container(border=True):
             title("🧠","Predictive Grip Analysis")
@@ -365,6 +367,9 @@ elif page=="Live AI Vision":
         frame_count = ctx.video_processor.frame_count
         st.session_state.detections = detections
         st.caption(f"Camera frames processed: {frame_count}")
+        st.caption(f"Vision model: {ctx.video_processor.vision.model_name}")
+        if ctx.video_processor.vision.model_error:
+            st.warning(ctx.video_processor.vision.model_error)
         if frame_count == 0:
             st.warning("Camera has started, but no video frames have arrived yet. Check browser permission and network connection.")
         elif detections:
