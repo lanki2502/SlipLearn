@@ -240,13 +240,29 @@ if page=="Overview Dashboard":
     with vision_col:
         with st.container(border=True):
             title("📷","Live AI Vision")
-            frame,detections=st.session_state.vision.read() if st.session_state.camera_running else (None,[])
-            if frame is not None:
-                st.image(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB),use_container_width=True)
-                st.session_state.detections=detections
+            camera_ctx = webrtc_streamer(
+                key="sliplearn-laptop-camera",
+                video_processor_factory=BrowserCameraProcessor,
+                media_stream_constraints={"video": True, "audio": False},
+                rtc_configuration={
+                    "iceServers": [
+                        {"urls": ["stun:stun.l.google.com:19302"]},
+                        {"urls": ["stun:stun1.l.google.com:19302"]},
+                    ]
+                },
+                async_processing=True,
+            )
+            if camera_ctx.video_processor:
+                detections = camera_ctx.video_processor.latest_detections
+                st.session_state.detections = detections
+                st.caption(f"Camera frames processed: {camera_ctx.video_processor.frame_count}")
+                if detections:
+                    st.caption(f"Object candidates detected: {len(detections)}")
+                else:
+                    st.caption("Camera connected · no object candidates in current frame")
             else:
-                st.markdown("<div style='height:248px;background:#101C2A;border-radius:7px;border:1px solid #293D51;display:flex;align-items:center;justify-content:center;color:#91A2B5;font-size:13px'>Live camera preview · waiting for local camera</div>",unsafe_allow_html=True)
-            st.caption("Object recognition · awaiting camera/model")
+                st.caption("Press START in the camera panel and allow browser camera permission.")
+            st.caption("Contour-based candidates only · trained object recognition is the next step.")
     with grip_col:
         with st.container(border=True):
             title("🧠","Predictive Grip Analysis")
