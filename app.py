@@ -366,24 +366,23 @@ elif page=="Live AI Vision":
             async_processing=True,
         )
         if ctx is not None and ctx.video_processor:
-        detections = ctx.video_processor.latest_detections
-        frame_count = ctx.video_processor.frame_count
-        st.session_state.detections = detections
-        st.caption(f"Camera frames processed: {frame_count}")
-        st.caption(f"Vision model: {ctx.video_processor.vision.model_name}")
-        if ctx.video_processor.vision.model_error:
-            st.warning(ctx.video_processor.vision.model_error)
-        if frame_count == 0:
-            st.warning("Camera has started, but no video frames have arrived yet. Check browser permission and network connection.")
-        elif detections:
-            st.success(f"Live camera active · {len(detections)} object candidates detected")
-            st.dataframe(pd.DataFrame(detections), use_container_width=True, hide_index=True)
-        else:
-            st.caption("Live camera active · no object candidates detected in the current frame.")
-    elif ctx is not None:
-        st.caption("Camera is waiting for browser permission or has not started.")
-        st.info("If the connection warning remains, stop the camera, reload this page, and start it again. Some school, office, VPN, or mobile networks block direct WebRTC traffic and require a TURN relay; a public STUN server cannot fix every network.")
-    st.caption("Current vision stage detects object-shaped contours only. Trained bottle/cup/book recognition is a later software step.")
+            detections = ctx.video_processor.latest_detections
+            frame_count = ctx.video_processor.frame_count
+            st.session_state.detections = detections
+            st.caption(f"Camera frames processed: {frame_count}")
+            st.caption(f"Vision model: {ctx.video_processor.vision.model_name}")
+            if ctx.video_processor.vision.model_error:
+                st.warning(ctx.video_processor.vision.model_error)
+            if frame_count == 0:
+                st.warning("Camera has started, but no video frames have arrived yet. Check browser permission and network connection.")
+            elif detections:
+                st.success(f"Live camera active · {len(detections)} detections")
+                st.dataframe(pd.DataFrame(detections), use_container_width=True, hide_index=True)
+            else:
+                st.caption("Live camera active · no objects detected in the current frame.")
+        elif ctx is not None:
+            st.caption("Camera is waiting for browser permission or has not started.")
+            st.info("If the connection warning remains, stop the camera, reload this page, and start it again. Some networks block direct WebRTC traffic and require a TURN relay.")
 
 elif page=="Object Identification":
     title("◇","Object Identification","Manual catalogue verification until trained object recognition is integrated.")
