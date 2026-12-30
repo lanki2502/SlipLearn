@@ -15,41 +15,31 @@ from sliplearn.object_catalog import APPROVED_OBJECTS, check_object
 st.set_page_config(page_title="SlipLearn | Robotics Control Centre", page_icon="🤖", layout="wide", initial_sidebar_state="expanded")
 
 class BrowserCameraProcessor(VideoProcessorBase):
-    """Processes frames sent securely by the user's browser camera."""
+    """Runs YOLO object detection on frames sent securely by the browser."""
     def __init__(self):
         self.latest_detections = []
         self.frame_count = 0
+        self.vision = VisionSystem(camera_index=0)
+        self.last_detections = []
 
     def recv(self, frame):
         image = frame.to_ndarray(format="bgr24")
-        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-        blurred = cv2.GaussianBlur(gray, (5, 5), 0)
-        edges = cv2.Canny(blurred, 50, 150)
-        contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        detections = []
-        for contour in sorted(contours, key=cv2.contourArea, reverse=True):
-            area = float(cv2.contourArea(contour))
-            if area < 700:
-                continue
-            x, y, width, height = cv2.boundingRect(contour)
-            if width < 10 or height < 10:
-                continue
-            detections.append({
-                "label": "object candidate",
-                "confidence": None,
-                "bbox": [x, y, width, height],
-                "center_px": [x + width // 2, y + height // 2],
-                "area_px": int(area),
-            })
-            cv2.rectangle(image, (x, y), (x + width, y + height), (0, 220, 80), 2)
-            cv2.putText(image, "candidate", (x, max(20, y - 8)),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 220, 80), 2)
-            if len(detections) >= 10:
-                break
-        self.latest_detections = detections
+        image = cv2.resize(image, (640, 360), interpolation=cv2.INTER_AREA)
         self.frame_count += 1
+        # Infer every third frame to keep the browser preview responsive.
+        if self.frame_count == 1 or self.frame_count % 3 == 0:
+            self.last_detections = self.vision.detect_frame(image)
+        else:
+            for item in self.last_detections:
+                x, y, w, h = item["bbox"]
+                cv2.rectangle(image, (x, y), (x+w, y+h), (0, 220, 80), 2)
+                confidence = item.get("confidence")
+                label = item["label"]
+                overlay = f"{label} {confidence:.0%}" if confidence is not None else label
+                cv2.putText(image, overlay, (x, max(20, y-8)),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 220, 80), 2)
+        self.latest_detections = list(self.last_detections)
         return av.VideoFrame.from_ndarray(image, format="bgr24")
-
 
 st.markdown("""
 <style>
